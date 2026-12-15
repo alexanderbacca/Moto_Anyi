@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Moto_Anyi — Catálogo Interactivo de Motos (Colombia)</title>
+  <meta name="description" content="Compara, clasifica, prioriza y evalúa en grupo 35 referencias de motocicletas en Colombia con precio almacén, precio en línea y votación compartible (#voto=...)." />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="🏍️ Moto_Anyi — Catálogo Interactivo de Motos (Colombia)" />
+  <meta property="og:description" content="Compara 35 motos en Colombia (precio almacén y en línea), arma tu Top de prioridad y comparte tu clasificación grupal por enlace." />
+  <meta property="og:url" content="https://alexanderbacca.github.io/Moto_Anyi/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%8F%8D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']}}}};</script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar{display:none}
+    .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .tap{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+<header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+    <div class="min-w-0">
+      <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">🏍️ Moto_Anyi — Catálogo Motos CO</h1>
+      <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">35 referencias · 6 grupos · Precio almacén vs. en línea</p>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-share" class="tap px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">📤 Compartir</button>
+      <button id="btn-votes" class="tap relative px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">🏆 Votos <span id="votes-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
+      <button id="btn-history" class="tap px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold" title="Historial">🕘</button>
+      <button id="btn-theme" class="tap px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold" title="Modo claro/oscuro">🌓</button>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 space-y-2">
+    <div id="status-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <input id="search-input" type="search" placeholder="Buscar moto, marca, cc, altura o precio..." class="sm:col-span-5 w-full px-3 py-2 rounded-lg text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <select id="group-filter" class="sm:col-span-3 w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <option value="all">Todas las marcas (6 grupos)</option>
+      </select>
+      <select id="trans-filter" class="sm:col-span-2 w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <option value="all">Transmisión: Todas</option>
+        <option value="Automática">Automática</option>
+        <option value="Semiautomática">Semiautomática</option>
+        <option value="Mecánica">Mecánica</option>
+        <option value="Eléctrica">Eléctrica</option>
+      </select>
+      <select id="sort-select" class="sm:col-span-2 w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <option value="default">Orden: Marca</option>
+        <option value="price_asc">Menor precio</option>
+        <option value="price_desc">Mayor precio</option>
+        <option value="seat_asc">Menor sillín</option>
+        <option value="clear_desc">Mayor despegue</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4">
+  <div class="flex items-center justify-between mb-3 text-xs text-slate-500 dark:text-slate-400">
+    <span id="visible-count">Mostrando 35 motocicletas</span>
+    <button id="btn-reset-filters" class="hidden text-blue-600 dark:text-blue-400 font-semibold hover:underline">Limpiar filtros</button>
+  </div>
+  <div id="catalog" class="space-y-6"></div>
+</main>
+
+<footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+  Moto_Anyi · Catálogo estático mobile-first · Tus clasificaciones se guardan localmente en este dispositivo.
+</footer>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl">
+  <span id="toast-msg"></span>
+  <button id="toast-undo" class="hidden px-2 py-0.5 rounded bg-blue-500 text-white font-bold text-xs">Deshacer</button>
+</div>
+
+<!-- Share Modal -->
+<div id="share-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-3">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold">📤 Compartir mi clasificación</h2>
+      <button data-close="share-modal" class="tap px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <p id="share-summary" class="text-xs text-slate-600 dark:text-slate-300"></p>
+    <div>
+      <label class="block text-xs font-semibold mb-1">Tu nombre (opcional)</label>
+      <input id="share-name" type="text" placeholder="Ej. Anyi, Alex..." class="w-full px-3 py-2 rounded-lg text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold mb-1">Enlace directo (#voto=...)</label>
+      <div class="flex gap-1.5">
+        <input id="share-link" type="text" readonly class="flex-1 px-2.5 py-2 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+        <button id="btn-copy-link" class="tap px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold">Copiar</button>
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold mb-1">Código compacto (MOTO1:...)</label>
+      <div class="flex gap-1.5">
+        <input id="share-code" type="text" readonly class="flex-1 px-2.5 py-2 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+        <button id="btn-copy-code" class="tap px-3 py-2 rounded-lg bg-slate-700 text-white text-xs font-semibold">Copiar</button>
+      </div>
+    </div>
+    <button id="btn-native-share" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">📲 Compartir por WhatsApp / Apps</button>
+  </div>
+</div>
+
+<!-- Receive Modal -->
+<div id="receive-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold">📥 Clasificación recibida</h2>
+      <button data-close="receive-modal" class="tap px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <div id="receive-preview" class="text-xs bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3 space-y-1"></div>
+    <div>
+      <label class="block text-xs font-semibold mb-1">Nombre de la persona</label>
+      <input id="receive-name" type="text" placeholder="Escribe quién envió estos votos..." class="w-full px-3 py-2 rounded-lg text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+      <p id="receive-dup" class="hidden mt-1 text-[11px] text-amber-600 dark:text-amber-400">Ya existe un registro con este nombre; al guardar se actualizará.</p>
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button data-close="receive-modal" class="tap px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+      <button id="btn-save-received" class="tap px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Guardar votos</button>
+    </div>
+  </div>
+</div>
+
+<!-- Votes / Consensus Modal -->
+<div id="votes-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-2 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+      <h2 class="text-base font-bold">🏆 Votos y Resumen Promedio</h2>
+      <button data-close="votes-modal" class="tap px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <div class="flex gap-1.5 py-2.5 overflow-x-auto no-scrollbar">
+      <button data-vtab="summary" class="vtab tap px-3 py-1.5 rounded-lg text-xs font-semibold">🏆 Resumen Promedio</button>
+      <button data-vtab="people" class="vtab tap px-3 py-1.5 rounded-lg text-xs font-semibold">👥 Clasificaciones</button>
+      <button data-vtab="import" class="vtab tap px-3 py-1.5 rounded-lg text-xs font-semibold">📥 Pegar enlace/código</button>
+    </div>
+    <div id="votes-body" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div id="history-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-2 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+      <h2 class="text-base font-bold">🕘 Historial y Utilidades</h2>
+      <button data-close="history-modal" class="tap px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+    </div>
+    <div class="flex flex-wrap gap-2 py-3">
+      <button id="btn-copy-favs" class="tap px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">📋 Copiar favoritas</button>
+      <button id="btn-clear-all" class="tap px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">🗑️ Borrar todo</button>
+    </div>
+    <div id="history-list" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
+  </div>
+</div>
+
+<script>
+const BRAND_GROUPS=[
+  {id:'1',name:'1. Auteco y TVS (y Victory)'},
+  {id:'2',name:'2. AKT Motos (y NIU)'},
+  {id:'3',name:'3. Hero Honda (incluye Kymco Agility 125)'},
+  {id:'4',name:'4. Fratelli'},
+  {id:'5',name:'5. Suzuki'},
+  {id:'6',name:'6. Yamaha'}
+];
+const GROUP_MAP=Object.fromEntries(BRAND_GROUPS.map(g=>[g.id,g.name]));
+const RAW_MOTOS=[["tvs-dazz-110","1","TVS Dazz 110 / Slim Scooter (Automática)","Automática","109,7 cc (7,9 HP / 8,3 Nm)","Sillín: 780 mm / Despegue: 150 mm","$6.720.000 con papeles ($7.280.000 desc. a $6.780.000)","$6.499.999 ($5.999.999 bono $500k)","TVS Dazz 110 Colombia review",5999999,780,150],["tvs-ntorq-125","1","TVS NTORQ 125 XConnect / FI (Automática)","Automática","124,79 cc (9,25 HP / 10,5 Nm)","Sillín: 790 mm / Despegue: 155 mm","N/E en visita","Carb.: $7.999.999 ($7.399.999 bono) / FI: $8.499.999 ($7.899.999 bono)","TVS NTORQ 125 FI XConnect Colombia review",7399999,790,155],["victory-x1-fi-125","1","Victory X1 FI 125 TRAKKU (Semiautomática)","Semiautomática","124,9 cc (10,1 HP / 10,5 Nm)","Sillín: 770 mm / Despegue: 140 mm (manual) (150 mm en Galgo)","$7.900.000 – $7.969.000","$7.949.000 (SOAT+matr. gratis; $7.149.000 Brilla)","Victory X1 FI 125 Trakku Colombia review",7149000,770,140],["victory-one-mp","1","Victory One MP TRAKKU (Semiautomática — internet)","Semiautomática","97 cc","Sillín: 750 mm / Despegue: 140 mm","No cotizada","$5.390.000 ($4.890.000 desc. / $4.290.000 Progreser)","Victory One MP Trakku Colombia review",4290000,750,140],["tvs-neo-nx-110","1","TVS Neo NX 110 (Semiautomática — internet)","Semiautomática","109,7 cc","Sillín: 760 mm / Despegue: 150 mm","No cotizada","$6.399.999 ($6.599.999 Ed. Esp. / desde $5.099.999 Progreser)","TVS Neo NX 110 Colombia review",5099999,760,150],["tvs-neo-nx-125-fi","1","TVS Neo NX 125 FI (Semiautomática — internet)","Semiautomática","124,5 cc","Sillín: 767 mm / Despegue: 150 mm","No cotizada","$6.999.999 ($6.699.999 bono Progreser)","TVS Neo NX 125 FI Colombia review",6699999,767,150],["victory-advance-r-125","1","Victory Advance R 125 TRAKKU (Semiautomática — internet)","Semiautomática","124,7 cc","Sillín: 770 mm (2027) / Despegue: 130 mm (ref. 2022)","No cotizada","$6.499.000 ($6.099.000 bono Progreser)","Victory Advance R 125 Trakku Colombia review",6099000,770,130],["victory-nitro-125","1","Victory Nitro 125 (Mecánica — aclaración)","Mecánica","124,8 cc","Sillín: 780 mm / Despegue: 160 mm","Mencionada por error en AKT","$6.899.000","Victory Nitro 125 Colombia review",6899000,780,160],["akt-flex-125","2","AKT Flex 125 (Semiautomática)","Semiautomática","123,7 cc (8,6 HP / 8,5 Nm)","Sillín: N/E oficial (baja, igual a Special 110) / Despegue: 130 mm","$6.564.000 (bono $400k + papeles)","$5.890.000 (\"Desde\") / $6.290.000","AKT Flex 125 Colombia review",5890000,null,130],["akt-special-110-x","2","AKT Special 110 X (Semiautomática)","Semiautomática","107 cc (7,21 HP / 7,7 Nm)","Sillín: N/E oficial / Despegue: 140 mm (14 cm; Galgo lista \"14 mm\")","$5.964.000 (bono $400k + papeles)","$4.890.000 (\"Desde\") / $5.590.000","AKT Special 110 X Colombia review",4890000,null,140],["niu-gova-03","2","NIU GOVA 03 (Eléctrica)","Eléctrica","2.000 W nominal (2.700 W máx.)","Sillín: 745 mm / Despegue: 145–155 mm (refs. int.)","$6.500.000 con papeles","~$7.400.000 (sin papeles)","NIU GOVA 03 Colombia review",6500000,745,145],["akt-dynamic-pro-cbs","2","AKT Dynamic Pro CBS (Automática)","Automática","124,6 cc (9,78 HP / 8,6 Nm)","Sillín: N/E oficial / Despegue: 130 mm","Descartada por altura","$7.790.000 (\"Desde\") / $8.490.000","AKT Dynamic Pro CBS Colombia review",7790000,null,130],["akt-dynamic-rx-fi","2","AKT Dynamic RX Fi (Automática)","Automática","149,6 cc (11,13 HP / 11,5 Nm)","Sillín: 770 mm (medios) / Despegue: N/E","Descartada por altura","$9.190.000 (\"Desde\") / $9.890.000","AKT Dynamic RX Fi Colombia review",9190000,770,null],["akt-chr-125","2","AKT CHR 125 (Mecánica 5 vel.)","Mecánica","124,9 cc","Sillín: 780 mm (NetMotos) / Despegue: 240 mm (ficha) / 165 mm (NetMotos)","$5.664.000 con papeles","$5.290.000 (\"Desde\") / $5.990.000","AKT CHR 125 Colombia review",5290000,780,165],["akt-nueva-special-110","2","AKT Nueva Special 110 (Semiautomática — internet)","Semiautomática","107 cc","Sillín: N/E oficial / Despegue: N/E (plataforma Special 110: ~140 mm)","No cotizada","$5.290.000 (\"Desde\") / $5.690.000","AKT Nueva Special 110 Colombia review",5290000,null,140],["honda-biz-110","3","Honda Biz 110 (Semiautomática)","Semiautomática","109,1 cc (8,23 HP / 8,59 Nm)","Sillín: 750 mm (medios) / Despegue: 131 mm","$9.230.000 con matrícula y placas","$8.500.000 (desde $8.100.000 ProgreSER)","Honda Biz 110 Colombia review",8100000,750,131],["honda-dio-110","3","Honda Dio 110 STD / DLX (Automática)","Automática","109,2 cc (7,9 HP / 8,9 Nm)","Sillín: 765 mm (medios) / Despegue: 158 mm","N/E completo en audio","STD: $7.390.000 ($6.990.000) / DLX: $7.540.000 ($7.140.000)","Honda Dio 110 DLX Colombia review",6990000,765,158],["honda-pcx-160-abs","3","Honda PCX 160 ABS (Automática)","Automática","156,9 cc (15,8 HP / 14,7 Nm)","Sillín: 764 mm (medios) / Despegue: 134 mm","Descartada por cilindraje","$14.800.000 (sin papeles)","Honda PCX 160 ABS Colombia review",14800000,764,134],["kymco-agility-fusion-125","3","Kymco Agility Fusion Trakku 125 (Automática — reubicada)","Automática","124,6 cc (9,3 HP / 9,1 Nm)","Sillín: 780 mm / Despegue: 135 mm","$10.100.000","$9.899.000 (SOAT+matr. gratis; $9.099.000 Progreser)","Kymco Agility Fusion 125 Colombia review",9099000,780,135],["honda-wave-110s","3","Honda Wave 110S (Semiautomática — internet)","Semiautomática","109,1 cc","Sillín: 763 mm (medios) / Despegue: 156 mm","No cotizada","$7.790.000 (sin papeles)","Honda Wave 110S Colombia review",7790000,763,156],["honda-navi","3","Honda NAVI (Automática — internet)","Automática","109,19 cc","Sillín: 762–765 mm (manual) / Despegue: 156 mm","No cotizada","$7.290.000 (Mix $7.590.000 / Adv. $7.640.000)","Honda NAVI Colombia review",7290000,762,156],["hero-xoom-110","3","Hero Xoom 110 (Automática — internet)","Automática","110,9 cc","Sillín: 770 mm / Despegue: 155 mm","No cotizada","$6.490.000 (desde $6.090.000 bono)","Hero Xoom 110 Colombia review",6090000,770,155],["hero-xoom-125","3","Hero Xoom 125 (Automática — internet)","Automática","124,6 cc","Sillín: 777 mm / Despegue: 164 mm","No cotizada","Desde $7.990.000 (bono hasta $300k)","Hero Xoom 125 Colombia review",7990000,777,164],["fratelli-fs-125-cbs","4","Fratelli FS 125 CBS (Semiautomática)","Semiautomática","124,6 cc (8,6 HP / 8,8 Nm)","Sillín: 750 mm / Despegue: 160 mm","$6.100.000 con descuento","$5.890.000 ($5.490.000 bono / $5.190.000 ProgreSER)","Fratelli FS 125 CBS Colombia review",5190000,750,160],["fratelli-sfr-125-cbs","4","Fratelli SFR 125 CBS (Automática — \"SFR 125A / SFRB\")","Automática","124,6 cc (9,8 HP / 8,5 Nm)","Sillín: 770 mm / Despegue: 150 mm","$7.590.000 contado con papeles","$7.790.000 ($6.990.000 bono / $6.890.000 ProgreSER)","Fratelli SFR 125 CBS Colombia review",6890000,770,150],["fratelli-fs-110","4","Fratelli FS 110 (Semiautomática — internet)","Semiautomática","107 cc","Sillín: 750 mm / Despegue: 160 mm","No cotizada","$4.990.900 (sin papeles)","Fratelli FS 110 Colombia review",4990900,750,160],["fratelli-ligera-125","4","Fratelli Ligera 125 (Automática — internet)","Automática","124,6 cc","Sillín: 750 mm / Despegue: 150 mm","No cotizada","$4.990.000 (sin papeles)","Fratelli Ligera 125 Colombia review",4990000,750,150],["fratelli-sfr-125-sin-cbs","4","Fratelli SFR 125 sin CBS (Automática — internet)","Automática","124,6 cc","Sillín: 770 mm / Despegue: 150 mm","No cotizada","$7.090.900 ($5.190.900 bono)","Fratelli SFR 125 Colombia review",5190900,770,150],["fratelli-sfrx-125","4","Fratelli SFRX 125 (Automática — internet)","Automática","124,6 cc","Sillín: 770 mm / Despegue: 150 mm","No cotizada","$7.990.000 ($6.990.000 bono)","Fratelli SFRX 125 Colombia review",6990000,770,150],["suzuki-viva-fi-abs","5","Suzuki Viva FI ABS (Semiautomática)","Semiautomática","113 cc (9,12 HP / 9,0 Nm)","Sillín: 765 mm (Galgo) / Despegue: 150 mm","$8.703.000 con papeles (opción aut. citada en $10.243.000 / $9.950.000)","$9.999.500 ($9.199.500 bono / $8.599.500 ProgreSER)","Suzuki Viva FI ABS Colombia review",8599500,765,150],["suzuki-burgman-street-125","5","Suzuki Burgman Street 125 (Automática)","Automática","124 cc (8,31 HP / 10,2 Nm)","Sillín: 775 mm / Despegue: 160 mm","$12.870.000 (descartada por altura)","$11.290.000","Suzuki Burgman Street 125 Colombia review",11290000,775,160],["suzuki-address-nm","5","Suzuki Address NM (Automática — internet)","Automática","113 cc","Sillín: 755 mm / Despegue: 120 mm","No cotizada","$7.990.000 (sin papeles)","Suzuki Address 110 Colombia review",7990000,755,120],["suzuki-avenis-125","5","Suzuki Avenis 125 (Automática — internet)","Automática","124,3 cc","Sillín: 780 mm / Despegue: 160 mm","No cotizada","$9.699.000 (sin papeles)","Suzuki Avenis 125 Colombia review",9699000,780,160],["yamaha-crypton-finn-115","6","Yamaha Crypton FINN (115) (Semiautomática)","Semiautomática","114 cc (8,85 HP / 9,2 Nm)","Sillín: 775 mm / Despegue: 155 mm","$10.120.000 con papeles","$9.100.000 (sin papeles)","Yamaha Crypton FINN 115 Colombia review",9100000,775,155],["yamaha-aerox-155","6","Yamaha Aerox 155 (Automática)","Automática","155 cc (15,15 HP / 13,9 Nm)","Sillín: 790 mm / Despegue: 145 mm","$14.230.000 (descartada)","$12.800.000 (sin papeles)","Yamaha Aerox 155 Colombia review",12800000,790,145]];
+const MOTORCYCLES=RAW_MOTOS.map(r=>({id:r[0],groupId:r[1],groupName:GROUP_MAP[r[1]],title:r[2],transmission:r[3],enginePower:r[4],seatGround:r[5],priceAlmacen:r[6],priceLinea:r[7],youtubeQuery:r[8],minPrice:r[9],seatMm:r[10],clearanceMm:r[11]}));
+
+const KEYS={S:'motos_col_statuses_v1',P:'motos_col_priority_v1',H:'motos_col_history_v1',R:'motos_col_received_v1',T:'motos_col_theme_v1'};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const state={
+  statuses:load(KEYS.S,{}),
+  priority:load(KEYS.P,[]),
+  history:load(KEYS.H,[]),
+  received:load(KEYS.R,[]),
+  tab:'todas',
+  q:'',
+  group:'all',
+  trans:'all',
+  sort:'default',
+  vtab:'summary',
+  lastAction:null,
+  pendingVote:null
+};
+
+const isPrio=st=>st==='me_gusta'||st==='interesante';
+function syncPriority(){
+  const valid=new Set(MOTORCYCLES.filter(m=>isPrio(state.statuses[m.id])).map(m=>m.id));
+  const clean=state.priority.filter(id=>valid.has(id));
+  const set=new Set(clean);
+  valid.forEach(id=>{if(!set.has(id))clean.push(id);});
+  state.priority=clean;
+  save(KEYS.P,clean);
+}
+const getStatus=id=>state.statuses[id]||'sin_clasificar';
+const getRank=id=>{const i=state.priority.indexOf(id);return i===-1?null:i+1;};
+
+function setStatus(id,clicked,isUndo=false){
+  const bike=MOTORCYCLES.find(b=>b.id===id); if(!bike) return;
+  const prev=getStatus(id);
+  const next=(!isUndo&&prev===clicked)?'sin_clasificar':clicked;
+  if(next==='sin_clasificar') delete state.statuses[id]; else state.statuses[id]=next;
+  save(KEYS.S,state.statuses);
+  syncPriority();
+  if(!isUndo){
+    state.lastAction={id,prev};
+    state.history.unshift({bike:bike.title,from:prev,to:next,at:new Date().toLocaleString('es-CO')});
+    state.history=state.history.slice(0,100);
+    save(KEYS.H,state.history);
+    const lbl={me_gusta:'❤️ Me gusta',interesante:'⭐ Interesante',descartada:'✖ Descartada',sin_clasificar:'⚪ Sin clasificar'}[next];
+    toast(`${bike.title}: ${lbl}`,true);
+  }
+  render();
+}
+
+function movePriority(id,newRank){
+  const idx=state.priority.indexOf(id); if(idx===-1) return;
+  const target=Math.max(0,Math.min(state.priority.length-1,newRank-1));
+  const arr=[...state.priority];
+  const [item]=arr.splice(idx,1);
+  arr.splice(target,0,item);
+  state.priority=arr;
+  save(KEYS.P,arr);
+  render();
+}
+
+let toastTimer;
+function toast(msg,canUndo=false){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-undo').classList.toggle('hidden',!canUndo);
+  el.classList.remove('hidden'); el.classList.add('flex');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.classList.add('hidden');el.classList.remove('flex');},3500);
+}
+
+const S2C={me_gusta:'g',interesante:'i',descartada:'d'};
+const C2S={g:'me_gusta',i:'interesante',d:'descartada'};
+function encodeVote(sender=''){
+  const s={};
+  MOTORCYCLES.forEach((m,i)=>{const st=getStatus(m.id);if(S2C[st])s[i]=S2C[st];});
+  const p=state.priority.map(id=>MOTORCYCLES.findIndex(m=>m.id===id)).filter(i=>i>=0);
+  const json=JSON.stringify({v:1,n:sender.trim(),s,p});
+  const b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'MOTO1:'+b64;
+}
+function decodeVote(raw){
+  if(!raw) return null;
+  let token=raw.trim();
+  const m=token.match(/[#?&]voto=([^&\s]+)/);
+  if(m) token=decodeURIComponent(m[1]);
+  if(!token.startsWith('MOTO1:')) return null;
+  try{
+    let b64=token.slice(6).replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length%4) b64+='=';
+    const data=JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const statuses={};
+    Object.entries(data.s||{}).forEach(([k,c])=>{
+      const bike=MOTORCYCLES[Number(k)];
+      if(bike&&C2S[c]) statuses[bike.id]=C2S[c];
+    });
+    const priority=(data.p||[]).map(i=>MOTORCYCLES[i]?.id).filter(Boolean);
+    if(!Object.keys(statuses).length) return null;
+    return {sender:data.n||'',statuses,priority};
+  }catch{return null;}
+}
+
+function copyText(txt,msg){
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(msg)).catch(()=>fallbackCopy(txt,msg));
+  }else fallbackCopy(txt,msg);
+}
+function fallbackCopy(txt,msg){
+  const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');ta.remove();toast(msg);
+}
+
+const transColor=t=>({
+  'Automática':'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200',
+  'Semiautomática':'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
+  'Mecánica':'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200',
+  'Eléctrica':'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+}[t]||'bg-slate-100 text-slate-700');
+
+function getFiltered(){
+  const q=state.q.trim().toLowerCase();
+  let list=MOTORCYCLES.filter(b=>{
+    const st=getStatus(b.id);
+    if(state.tab==='prioridad'&&!isPrio(st)) return false;
+    if(['me_gusta','interesante','descartada','sin_clasificar'].includes(state.tab)&&st!==state.tab) return false;
+    if(state.group!=='all'&&b.groupId!==state.group) return false;
+    if(state.trans!=='all'&&b.transmission!==state.trans) return false;
+    if(q){
+      const hay=`${b.title} ${b.groupName} ${b.transmission} ${b.enginePower} ${b.seatGround} ${b.priceAlmacen} ${b.priceLinea}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if(state.tab==='prioridad'&&state.sort==='default'){
+    list.sort((a,b)=>(getRank(a.id)??999)-(getRank(b.id)??999));
+  }else if(state.sort==='price_asc') list.sort((a,b)=>(a.minPrice??1e12)-(b.minPrice??1e12));
+  else if(state.sort==='price_desc') list.sort((a,b)=>(b.minPrice??0)-(a.minPrice??0));
+  else if(state.sort==='seat_asc') list.sort((a,b)=>(a.seatMm??9999)-(b.seatMm??9999));
+  else if(state.sort==='clear_desc') list.sort((a,b)=>(b.clearanceMm??0)-(a.clearanceMm??0));
+  return list;
+}
+
+function cardHTML(b){
+  const st=getStatus(b.id);
+  const rank=getRank(b.id);
+  const totalP=state.priority.length;
+  const yt=`https://www.youtube.com/results?search_query=${encodeURIComponent(b.youtubeQuery)}`;
+  const border=st==='me_gusta'?'border-rose-400 dark:border-rose-600':st==='interesante'?'border-amber-400 dark:border-amber-600':st==='descartada'?'border-slate-300 dark:border-slate-700 opacity-75':'border-slate-200 dark:border-slate-800';
+  const btnCls=(active,on)=>`tap flex-1 py-2 px-2 rounded-lg text-xs font-semibold border transition ${active?on:'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+  let prioBar='';
+  if(rank!==null){
+    const opts=Array.from({length:totalP},(_,i)=>`<option value="${i+1}" ${i+1===rank?'selected':''}>#${i+1} de ${totalP}</option>`).join('');
+    prioBar=`<div class="flex items-center justify-between gap-2 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-xl px-2.5 py-1.5 text-xs">
+      <span class="font-bold text-indigo-700 dark:text-indigo-300">🎯 Prioridad #${rank}</span>
+      <div class="flex items-center gap-1">
+        <button data-act="up" data-id="${b.id}" ${rank===1?'disabled':''} class="tap px-2 py-1 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 disabled:opacity-40 font-bold">▲</button>
+        <button data-act="down" data-id="${b.id}" ${rank===totalP?'disabled':''} class="tap px-2 py-1 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 disabled:opacity-40 font-bold">▼</button>
+        <select data-act="rank" data-id="${b.id}" class="px-1.5 py-1 rounded bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold">${opts}</select>
+      </div>
+    </div>`;
+  }
+  return `<article class="bg-white dark:bg-slate-900 rounded-2xl border-2 ${border} p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-3">
+    <div class="space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-bold leading-snug">${esc(b.title)}</h3>
+        <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ${transColor(b.transmission)}">${esc(b.transmission)}</span>
+      </div>
+      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+        <p><span class="font-semibold text-slate-800 dark:text-slate-100">⚙️ Motor:</span> ${esc(b.enginePower)}</p>
+        <p><span class="font-semibold text-slate-800 dark:text-slate-100">📏 Ergonomía:</span> ${esc(b.seatGround)}</p>
+      </div>
+      <div class="grid grid-cols-1 gap-1.5 pt-1 text-xs">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2 border border-slate-200/80 dark:border-slate-700/70">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🏪 Precio Almacén</div>
+          <div class="font-semibold text-slate-900 dark:text-slate-100">${esc(b.priceAlmacen)}</div>
+        </div>
+        <div class="rounded-xl bg-blue-50/70 dark:bg-blue-950/40 p-2 border border-blue-200/80 dark:border-blue-900/70">
+          <div class="text-[11px] font-bold text-blue-700 dark:text-blue-300">🌐 Precio En Línea</div>
+          <div class="font-semibold text-slate-900 dark:text-slate-100">${esc(b.priceLinea)}</div>
+        </div>
+      </div>
+      ${prioBar}
+    </div>
+    <div class="space-y-2 pt-1">
+      <div class="flex gap-1.5">
+        <button data-act="status" data-id="${b.id}" data-st="me_gusta" class="${btnCls(st==='me_gusta','bg-rose-600 text-white border-rose-600')}">❤️ Me gusta</button>
+        <button data-act="status" data-id="${b.id}" data-st="interesante" class="${btnCls(st==='interesante','bg-amber-500 text-white border-amber-500')}">⭐ Interesante</button>
+        <button data-act="status" data-id="${b.id}" data-st="descartada" class="${btnCls(st==='descartada','bg-slate-700 text-white border-slate-700')}">✖ Descartar</button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <a href="${yt}" target="_blank" rel="noopener noreferrer" class="tap inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">▶️ Ver reseñas en YouTube</a>
+        ${st!=='sin_clasificar'?`<button data-act="status" data-id="${b.id}" data-st="sin_clasificar" class="tap text-[11px] text-slate-500 hover:underline">Quitar</button>`:''}
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  syncPriority();
+  const counts={todas:MOTORCYCLES.length,me_gusta:0,interesante:0,prioridad:state.priority.length,descartada:0,sin_clasificar:0};
+  MOTORCYCLES.forEach(m=>{counts[getStatus(m.id)]++;});
+  const tabs=[
+    ['todas','Todas',counts.todas],
+    ['me_gusta','❤️ Me gusta',counts.me_gusta],
+    ['interesante','⭐ Interesante',counts.interesante],
+    ['prioridad','🎯 Mi Prioridad',counts.prioridad],
+    ['descartada','✖ Descartada',counts.descartada],
+    ['sin_clasificar','⚪ Sin clasificar',counts.sin_clasificar]
+  ];
+  document.getElementById('status-tabs').innerHTML=tabs.map(([k,lbl,c])=>`<button data-tab="${k}" class="tap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${state.tab===k?'bg-blue-600 text-white border-blue-600':'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}">${lbl} <span class="opacity-80">(${c})</span></button>`).join('');
+
+  const ownCount=Object.keys(state.statuses).length;
+  const partCount=state.received.length+(ownCount?1:0);
+  const vb=document.getElementById('votes-badge');
+  vb.textContent=partCount; vb.classList.toggle('hidden',partCount===0);
+
+  const bikes=getFiltered();
+  document.getElementById('visible-count').textContent=`Mostrando ${bikes.length} de ${MOTORCYCLES.length} motocicletas`;
+  const hasFilter=state.tab!=='todas'||state.q||state.group!=='all'||state.trans!=='all'||state.sort!=='default';
+  document.getElementById('btn-reset-filters').classList.toggle('hidden',!hasFilter);
+
+  const cat=document.getElementById('catalog');
+  if(!bikes.length){
+    cat.innerHTML=`<div class="text-center py-12 text-sm text-slate-500">No hay motocicletas que coincidan con los filtros actuales.</div>`;
+    return;
+  }
+  if(state.tab==='prioridad'||state.sort!=='default'){
+    cat.innerHTML=`<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${bikes.map(cardHTML).join('')}</div>`;
+  }else{
+    cat.innerHTML=BRAND_GROUPS.map(g=>{
+      const gb=bikes.filter(b=>b.groupId===g.id);
+      if(!gb.length) return '';
+      return `<section class="space-y-2.5"><h2 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-1.5">${esc(g.name)} <span class="text-xs font-medium text-slate-500">(${gb.length})</span></h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${gb.map(cardHTML).join('')}</div></section>`;
+    }).join('');
+  }
+}
+
+function computeConsensus(){
+  const participants=[];
+  if(Object.keys(state.statuses).length){
+    participants.push({name:'Tú (este dispositivo)',statuses:state.statuses,priority:state.priority});
+  }
+  state.received.forEach(r=>participants.push({name:r.name,statuses:r.statuses,priority:r.priority}));
+  const ranked=MOTORCYCLES.map(bike=>{
+    let sum=0,votes=0;
+    const breakdown=[];
+    participants.forEach(p=>{
+      const st=p.statuses[bike.id]; if(!st) return;
+      votes++;
+      const rIdx=p.priority.indexOf(bike.id);
+      const tot=p.priority.length;
+      const bonus=(rIdx!==-1&&tot>0)?(2.0*(tot-rIdx)/tot):0;
+      const pts=st==='me_gusta'?(3+bonus):st==='interesante'?(1.5+bonus):-2;
+      sum+=pts;
+      const icon=st==='me_gusta'?'❤️':st==='interesante'?'⭐':'✖';
+      breakdown.push(`${esc(p.name)}: ${icon}${rIdx!==-1?' #'+ (rIdx+1):''} (${pts>=0?'+':''}${pts.toFixed(2)})`);
+    });
+    const avg=participants.length?(sum/participants.length):0;
+    return {bike,avg,votes,breakdown};
+  }).filter(x=>x.votes>0).sort((a,b)=>b.avg-a.avg);
+  return {participants,ranked};
+}
+
+function renderVotesModal(){
+  document.querySelectorAll('.vtab').forEach(b=>{
+    const on=b.dataset.vtab===state.vtab;
+    b.className=`vtab tap px-3 py-1.5 rounded-lg text-xs font-semibold ${on?'bg-indigo-600 text-white':'bg-slate-100 dark:bg-slate-800'}`;
+  });
+  const body=document.getElementById('votes-body');
+  if(state.vtab==='summary'){
+    const {participants,ranked}=computeConsensus();
+    if(!participants.length||!ranked.length){
+      body.innerHTML=`<p class="text-xs text-slate-500 py-6 text-center">Clasifica motos o importa votos para ver el Resumen Promedio grupal.</p>`;
+      return;
+    }
+    body.innerHTML=`<p class="text-xs text-slate-500">Participantes (${participants.length}): <strong>${participants.map(p=>esc(p.name)).join(', ')}</strong></p>`+
+      ranked.map((item,i)=>`<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold">#${i+1} ${esc(item.bike.title)}</span>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-extrabold ${item.avg>=2?'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200':item.avg>=0?'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200':'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200'}">P̄ ${item.avg>=0?'+':''}${item.avg.toFixed(2)}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400">${item.breakdown.join(' · ')}</div>
+      </div>`).join('');
+  }else if(state.vtab==='people'){
+    if(!state.received.length){
+      body.innerHTML=`<p class="text-xs text-slate-500 py-6 text-center">Aún no has guardado clasificaciones de otras personas.</p>`;
+      return;
+    }
+    body.innerHTML=state.received.map((r,idx)=>{
+      const vals=Object.values(r.statuses);
+      const g=vals.filter(v=>v==='me_gusta').length, it=vals.filter(v=>v==='interesante').length, d=vals.filter(v=>v==='descartada').length;
+      const top=(r.priority||[]).slice(0,3).map((id,i)=>`#${i+1} ${esc(MOTORCYCLES.find(m=>m.id===id)?.title||id)}`).join(' · ');
+      return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <strong>${esc(r.name)}</strong>
+          <span class="text-slate-500">❤️ ${g} · ⭐ ${it} · ✖ ${d}</span>
+        </div>
+        ${top?`<p class="text-[11px] text-indigo-600 dark:text-indigo-400">Top 3: ${top}</p>`:''}
+        <div class="flex flex-wrap gap-2">
+          <button data-req="${esc(r.name)}" class="tap px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">🔄 Pedir actualización</button>
+          <button data-del="${idx}" class="tap px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold">🗑️ Borrar votos</button>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    body.innerHTML=`<div class="space-y-2 text-xs">
+      <p class="text-slate-600 dark:text-slate-300">Pega aquí un enlace compartido (<code>#voto=MOTO1:...</code>) o un código compacto (<code>MOTO1:...</code>):</p>
+      <textarea id="import-input" rows="4" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs" placeholder="https://alexanderbacca.github.io/Moto_Anyi/#voto=MOTO1:..."></textarea>
+      <button id="btn-parse-import" class="tap px-4 py-2 rounded-lg bg-blue-600 text-white font-bold">Procesar votos</button>
+    </div>`;
+  }
+}
+
+function openReceive(decoded){
+  state.pendingVote=decoded;
+  const vals=Object.values(decoded.statuses);
+  const g=vals.filter(v=>v==='me_gusta').length, it=vals.filter(v=>v==='interesante').length, d=vals.filter(v=>v==='descartada').length;
+  const top=(decoded.priority||[]).slice(0,3).map((id,i)=>`#${i+1} ${esc(MOTORCYCLES.find(m=>m.id===id)?.title||id)}`).join('<br>');
+  document.getElementById('receive-preview').innerHTML=`<p><strong>Resumen recibido:</strong> ❤️ ${g} Me gusta · ⭐ ${it} Interesante · ✖ ${d} Descartada</p>${top?`<p class="pt-1"><strong>Top prioridad:</strong><br>${top}</p>`:''}`;
+  const inp=document.getElementById('receive-name');
+  inp.value=decoded.sender||'';
+  checkDupName();
+  showModal('receive-modal');
+}
+function checkDupName(){
+  const n=document.getElementById('receive-name').value.trim().toLowerCase();
+  const exists=n&&state.received.some(r=>r.name.trim().toLowerCase()===n);
+  document.getElementById('receive-dup').classList.toggle('hidden',!exists);
+}
+
+const showModal=id=>{const el=document.getElementById(id);el.classList.remove('hidden');el.classList.add('flex');};
+const hideModal=id=>{const el=document.getElementById(id);el.classList.add('hidden');el.classList.remove('flex');};
+
+function updateShareOutputs(){
+  const name=document.getElementById('share-name').value.trim();
+  const code=encodeVote(name);
+  const base=window.location.href.split('#')[0];
+  document.getElementById('share-code').value=code;
+  document.getElementById('share-link').value=`${base}#voto=${code}`;
+}
+
+function checkHash(){
+  if(window.location.hash.includes('voto=')){
+    const decoded=decodeVote(window.location.hash);
+    if(decoded) openReceive(decoded);
+  }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const savedTheme=load(KEYS.T,null);
+  const dark=savedTheme?savedTheme==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.classList.toggle('dark',dark);
+
+  const gf=document.getElementById('group-filter');
+  BRAND_GROUPS.forEach(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name;gf.appendChild(o);});
+
+  document.getElementById('btn-theme').onclick=()=>{
+    const isD=document.documentElement.classList.toggle('dark');
+    save(KEYS.T,isD?'dark':'light');
+  };
+  document.getElementById('status-tabs').onclick=e=>{
+    const b=e.target.closest('[data-tab]'); if(!b) return;
+    state.tab=b.dataset.tab; render();
+  };
+  document.getElementById('search-input').oninput=e=>{state.q=e.target.value;render();};
+  document.getElementById('group-filter').onchange=e=>{state.group=e.target.value;render();};
+  document.getElementById('trans-filter').onchange=e=>{state.trans=e.target.value;render();};
+  document.getElementById('sort-select').onchange=e=>{state.sort=e.target.value;render();};
+  document.getElementById('btn-reset-filters').onclick=()=>{
+    state.tab='todas';state.q='';state.group='all';state.trans='all';state.sort='default';
+    document.getElementById('search-input').value='';
+    document.getElementById('group-filter').value='all';
+    document.getElementById('trans-filter').value='all';
+    document.getElementById('sort-select').value='default';
+    render();
+  };
+
+  document.getElementById('catalog').onclick=e=>{
+    const btn=e.target.closest('[data-act]'); if(!btn) return;
+    const {act,id,st}=btn.dataset;
+    if(act==='status') setStatus(id,st);
+    else if(act==='up') movePriority(id,getRank(id)-1);
+    else if(act==='down') movePriority(id,getRank(id)+1);
+  };
+  document.getElementById('catalog').onchange=e=>{
+    const sel=e.target.closest('[data-act="rank"]');
+    if(sel) movePriority(sel.dataset.id,parseInt(sel.value,10));
+  };
+
+  document.getElementById('toast-undo').onclick=()=>{
+    if(state.lastAction){setStatus(state.lastAction.id,state.lastAction.prev,true);state.lastAction=null;toast('Cambio deshecho');}
+  };
+
+  document.getElementById('btn-share').onclick=()=>{
+    const n=Object.keys(state.statuses).length;
+    if(!n){toast('Clasifica al menos una moto antes de compartir.');return;}
+    document.getElementById('share-summary').textContent=`Tienes ${n} motos clasificadas y ${state.priority.length} en tu lista de prioridad.`;
+    updateShareOutputs();
+    document.getElementById('btn-native-share').classList.toggle('hidden',!navigator.share);
+    showModal('share-modal');
+  };
+  document.getElementById('share-name').oninput=updateShareOutputs;
+  document.getElementById('btn-copy-link').onclick=()=>copyText(document.getElementById('share-link').value,'Enlace copiado');
+  document.getElementById('btn-copy-code').onclick=()=>copyText(document.getElementById('share-code').value,'Código copiado');
+  document.getElementById('btn-native-share').onclick=()=>{
+    navigator.share({title:'Mi clasificación de motos (Moto_Anyi)',text:'Revisa mi clasificación de motos:',url:document.getElementById('share-link').value}).catch(()=>{});
+  };
+
+  document.getElementById('receive-name').oninput=checkDupName;
+  document.getElementById('btn-save-received').onclick=()=>{
+    const name=document.getElementById('receive-name').value.trim();
+    if(!name){toast('Escribe el nombre de la persona.');return;}
+    const idx=state.received.findIndex(r=>r.name.trim().toLowerCase()===name.toLowerCase());
+    const rec={name,statuses:state.pendingVote.statuses,priority:state.pendingVote.priority};
+    if(idx>=0) state.received[idx]=rec; else state.received.push(rec);
+    save(KEYS.R,state.received);
+    hideModal('receive-modal');
+    history.replaceState(null,'',window.location.href.split('#')[0]);
+    toast(`Votos de ${name} guardados`);
+    render();
+  };
+
+  document.getElementById('btn-votes').onclick=()=>{renderVotesModal();showModal('votes-modal');};
+  document.getElementById('votes-modal').onclick=e=>{
+    const vt=e.target.closest('[data-vtab]');
+    if(vt){state.vtab=vt.dataset.vtab;renderVotesModal();return;}
+    const del=e.target.closest('[data-del]');
+    if(del){state.received.splice(Number(del.dataset.del),1);save(KEYS.R,state.received);renderVotesModal();render();toast('Votos eliminados');return;}
+    const req=e.target.closest('[data-req]');
+    if(req){
+      const msg=`Hola ${req.dataset.req}, ¿me puedes compartir nuevamente tu clasificación actualizada de motos en ${window.location.href.split('#')[0]}?`;
+      copyText(msg,'Mensaje para WhatsApp copiado'); return;
+    }
+    if(e.target.id==='btn-parse-import'){
+      const dec=decodeVote(document.getElementById('import-input').value);
+      if(!dec){toast('Enlace o código no válido.');return;}
+      hideModal('votes-modal'); openReceive(dec);
+    }
+  };
+
+  document.getElementById('btn-history').onclick=()=>{
+    const hl=document.getElementById('history-list');
+    hl.innerHTML=state.history.length?state.history.map(h=>`<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"><strong>${esc(h.bike)}</strong><div class="text-[11px] text-slate-500">${esc(h.from)} → ${esc(h.to)} · ${esc(h.at)}</div></div>`).join(''):'<p class="text-slate-500 text-center py-4">Sin cambios recientes.</p>';
+    showModal('history-modal');
+  };
+  document.getElementById('btn-copy-favs').onclick=()=>{
+    const favs=MOTORCYCLES.filter(m=>isPrio(getStatus(m.id))).sort((a,b)=>(getRank(a.id)??999)-(getRank(b.id)??999));
+    if(!favs.length){toast('No tienes motos favoritas todavía.');return;}
+    const txt=['🏍️ MIS MOTOS FAVORITAS (Moto_Anyi)','',...favs.map((m,i)=>`#${i+1} ${m.title} | Almacén: ${m.priceAlmacen} | En línea: ${m.priceLinea}`)].join('\n');
+    copyText(txt,'Resumen de favoritas copiado');
+  };
+  document.getElementById('btn-clear-all').onclick=()=>{
+    if(!confirm('¿Borrar todas tus clasificaciones, prioridades e historial local?')) return;
+    state.statuses={};state.priority=[];state.history=[];
+    save(KEYS.S,{});save(KEYS.P,[]);save(KEYS.H,[]);
+    hideModal('history-modal'); render(); toast('Clasificaciones reiniciadas');
+  };
+
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hideModal(b.dataset.close));
+  window.addEventListener('hashchange',checkHash);
+  render();
+  checkHash();
+});
+</script>
+</body>
+</html>
